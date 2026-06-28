@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #1a1a2e;
+          font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        .calculadora {
+          background: #16213e;
+          border-radius: 24px;
+          padding: 24px;
+          width: 320px;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        /* Display */
+        .display {
+          background: #0f3460;
+          border-radius: 14px;
+          padding: 20px 16px 14px;
+          margin-bottom: 20px;
+          min-height: 100px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          align-items: flex-end;
+        }
+
+        .expressao {
+          font-size: 14px;
+          color: #a0aec0;
+          min-height: 20px;
+          margin-bottom: 6px;
+          word-break: break-all;
+        }
+
+        .resultado {
+          font-size: 40px;
+          font-weight: 300;
+          color: #ffffff;
+          word-break: break-all;
+          line-height: 1.1;
+        }
+
+        /* Grade de botões */
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 10px;
+        }
+
+        button {
+          height: 64px;
+          border: none;
+          border-radius: 14px;
+          font-size: 20px;
+          font-weight: 400;
+          cursor: pointer;
+          transition: opacity 0.1s, transform 0.08s;
+          outline: none;
+        }
+
+        button:active { transform: scale(0.93); opacity: 0.85; }
+
+        /* Tipos de botão */
+        .btn-numero  { background: #1a2a5e; color: #e2e8f0; }
+        .btn-operador{ background: #0f3460; color: #63b3ed; font-size: 22px; }
+        .btn-igual   { background: #e94560; color: #ffffff; grid-column: span 2; font-size: 24px; }
+        .btn-limpar  { background: #2d3748; color: #fc8181; }
+        .btn-pct     { background: #2d3748; color: #68d391; }
+        .btn-sinal   { background: #2d3748; color: #e2e8f0; }
+        .btn-zero    { grid-column: span 2; text-align: left; padding-left: 24px; }
+
+        button:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+
+<div class="calculadora">
+    <div class="display">
+        <div class="expressao" id="expressao"></div>
+        <div class="resultado" id="resultado">0</div>
+    </div>
+
+    <div class="grid">
+        <button class="btn-limpar"   onclick="limpar()">AC</button>
+        <button class="btn-sinal"    onclick="inverterSinal()">+/−</button>
+        <button class="btn-pct"      onclick="porcentagem()">%</button>
+        <button class="btn-operador" onclick="definirOperacao('/')">÷</button>
+
+        <button class="btn-numero"   onclick="inserirDigito('7')">7</button>
+        <button class="btn-numero"   onclick="inserirDigito('8')">8</button>
+        <button class="btn-numero"   onclick="inserirDigito('9')">9</button>
+        <button class="btn-operador" onclick="definirOperacao('*')">×</button>
+
+        <button class="btn-numero"   onclick="inserirDigito('4')">4</button>
+        <button class="btn-numero"   onclick="inserirDigito('5')">5</button>
+        <button class="btn-numero"   onclick="inserirDigito('6')">6</button>
+        <button class="btn-operador" onclick="definirOperacao('-')">−</button>
+
+        <button class="btn-numero"   onclick="inserirDigito('1')">1</button>
+        <button class="btn-numero"   onclick="inserirDigito('2')">2</button>
+        <button class="btn-numero"   onclick="inserirDigito('3')">3</button>
+        <button class="btn-operador" onclick="definirOperacao('+')">+</button>
+
+        <button class="btn-numero btn-zero" onclick="inserirDigito('0')">0</button>
+        <button class="btn-numero"   onclick="inserirPonto()">.</button>
+        <button class="btn-igual"    onclick="calcular()">=</button>
+    </div>
+</div>
+
+<script>
+    // ─── Estado da calculadora ────────────────────────────────────────────────
+    let num1       = null;   // primeiro número
+    let operacao   = null;   // operação escolhida: '+', '-', '*', '/'
+    let entrada    = '0';    // número que aparece no display
+    let acabouCalc = false;  // flag: acabou de calcular?
+
+    const simbolos = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+    // ─── Atualiza o display ───────────────────────────────────────────────────
+    function atualizarDisplay() {
+      document.getElementById('resultado').textContent = entrada;
+
+      let expr = '';
+      if (num1 !== null && operacao) {
+        expr = formatarNumero(num1) + ' ' + simbolos[operacao];
+      }
+      document.getElementById('expressao').textContent = expr;
+    }
+
+    // ─── Inserção de dígitos ──────────────────────────────────────────────────
+    function inserirDigito(digito) {
+      if (acabouCalc) { entrada = digito; acabouCalc = false; }
+      else if (entrada === '0') entrada = digito;
+      else entrada += digito;
+      atualizarDisplay();
+    }
+
+    function inserirPonto() {
+      if (acabouCalc) { entrada = '0.'; acabouCalc = false; atualizarDisplay(); return; }
+      if (!entrada.includes('.')) entrada += '.';
+      atualizarDisplay();
+    }
+
+    // ─── Operações ───────────────────────────────────────────────────────────
+    function definirOperacao(op) {
+      // Se já há operação pendente, calcula antes de guardar a nova
+      if (operacao && !acabouCalc) calcular(true);
+      num1     = parseFloat(entrada);
+      operacao = op;
+      acabouCalc = true;
+      atualizarDisplay();
+    }
+
+    function calcular(encadeado = false) {
+      if (operacao === null || num1 === null) return;
+
+      const num2 = parseFloat(entrada);
+      let resultado;
+
+      // ── As 4 operações básicas ──
+      if      (operacao === '+') resultado = adicao(num1, num2);
+      else if (operacao === '-') resultado = subtracao(num1, num2);
+      else if (operacao === '*') resultado = multiplicacao(num1, num2);
+      else if (operacao === '/') resultado = divisao(num1, num2);
+
+      entrada = resultado === 'Erro' ? 'Erro' : formatarNumero(resultado);
+
+      if (!encadeado) { num1 = null; operacao = null; }
+      else            { num1 = typeof resultado === 'number' ? resultado : null; operacao = null; }
+
+      acabouCalc = true;
+      atualizarDisplay();
+    }
+
+    function porcentagem() {
+      const val = parseFloat(entrada);
+      // Com operação ativa: calcula % do num1 (ex: 200 + 10% → soma 20)
+      const pct = num1 !== null && operacao ? num1 * val / 100 : val / 100;
+      entrada    = formatarNumero(pct);
+      acabouCalc = true;
+      atualizarDisplay();
+    }
+
+    function inverterSinal() {
+      entrada = formatarNumero(parseFloat(entrada) * -1);
+      atualizarDisplay();
+    }
+
+    function limpar() {
+      num1 = null; operacao = null; entrada = '0'; acabouCalc = false;
+      atualizarDisplay();
+    }
+
+    // ─── Funções matemáticas ──────────────────────────────────────────────────
+    function adicao(a, b)       { return a + b; }
+    function subtracao(a, b)    { return a - b; }
+    function multiplicacao(a, b){ return a * b; }
+    function divisao(a, b) {
+      if (b === 0) return 'Erro';
+      return a / b;
+    }
+
+    // ─── Utilitário: formata número sem lixo de float ─────────────────────────
+    function formatarNumero(valor) {
+      if (typeof valor !== 'number') return valor;
+      const str = parseFloat(valor.toFixed(10)).toString();
+      return str;
+    }
+
+    // ─── Teclado físico ───────────────────────────────────────────────────────
+    document.addEventListener('keydown', function(e) {
+      if (e.key >= '0' && e.key <= '9') inserirDigito(e.key);
+      else if (e.key === '.')  inserirPonto();
+      else if (e.key === '+')  definirOperacao('+');
+      else if (e.key === '-')  definirOperacao('-');
+      else if (e.key === '*')  definirOperacao('*');
+      else if (e.key === '/')  { e.preventDefault(); definirOperacao('/'); }
+      else if (e.key === '%')  porcentagem();
+      else if (e.key === 'Enter' || e.key === '=') calcular();
+      else if (e.key === 'Backspace') {
+        entrada = entrada.length > 1 ? entrada.slice(0, -1) : '0';
+        atualizarDisplay();
+      }
+      else if (e.key === 'Escape') limpar();
+    });
+
+    atualizarDisplay();
+</script>
+
+</body>
+</html>
