@@ -1,94 +1,77 @@
-# Calculadora
+# Calculator
 
-Projeto de calculadora desenvolvido em duas versões: **Java (terminal)** e **Web (HTML + CSS + JS)**.
+Calculator project built in two versions: Java (terminal) and Web (HTML + CSS + JS).
 
-## Funcionalidades
+## Features
 
-- ➕ Adição
-- ➖ Subtração
-- ✖️ Multiplicação
-- ➗ Divisão (com proteção contra divisão por zero)
-- %  Porcentagem
-- Suporte a números decimais
-- Encadeamento de operações
+- ➕ Addition
+- ➖ Subtraction
+- ✖️ Multiplication
+- ➗ Division (with protection against division by zero)
+- % Percentage
+- Support for decimal numbers
+- Chained operations
 
----
+## Java Version (terminal)
 
-## Versão Java (terminal)
+### Prerequisites
 
-### Pré-requisitos
-- Java JDK 8 ou superior instalado
+Java JDK 8 or higher installed
 
-### Como executar
+### How to run
 
-```bash
-# Compilar
+# Compile
 javac src/Calculadora.java -d out
 
-# Executar
+# Run
 java -cp out Calculadora
-```
 
-### Exemplo de uso
+### Usage example
 
-```
 ╔══════════════════════════╗
-║       CALCULADORA        ║
+║        CALCULATOR        ║
 ╚══════════════════════════╝
+Available operations:
+  1 → Addition       (+)
+  2 → Subtraction    (-)
+  3 → Multiplication (×)
+  4 → Division       (÷)
+  5 → Percentage     (%)
+  0 → Exit
 
-Operações disponíveis:
-  1 → Adição       (+)
-  2 → Subtração    (-)
-  3 → Multiplicação(×)
-  4 → Divisão      (÷)
-  5 → Porcentagem  (%)
-  0 → Sair
-
-Escolha uma operação: 1
-Digite o primeiro número: 150
-Digite o segundo número: 75
-
-Operação: 150.00 + 75.00
+Choose an operation: 1
+Enter the first number: 150
+Enter the second number: 75
+Operation: 150.00 + 75.00
 ──────────────────────────
-Resultado: 225
+Result: 225
 ──────────────────────────
-```
 
----
+## Web Version
 
-## Versão Web
+### How to use
 
-### Como usar
+Open the index.html file directly in your browser — no installation required.
 
-Abra o arquivo `index.html` diretamente no navegador — nenhuma instalação necessária.
+### Additional web version features
 
-### Funcionalidades extras da versão web
+- Physical keyboard support (digits, operators, Enter, Backspace, Escape)
+- Displays the current expression on screen as you type
+- Chained operations (e.g., 5 + 3 × 2)
 
-- Suporte a **teclado físico** (dígitos, operadores, Enter, Backspace, Escape)
-- Exibe a expressão atual no display enquanto você digita
-- Encadeamento de operações (ex: 5 + 3 × 2)
+## Project structure
 
----
-
-## Estrutura do projeto
-
-```
 calculadora/
-├── index.html        # Versão web (HTML + CSS + JS)
+├── index.html            # Web version (HTML + CSS + JS)
 ├── src/
-│   └── Calculadora.java  # Versão Java (terminal)
+│   └── Calculadora.java  # Java version (terminal)
 └── README.md
-```
 
----
+## Technologies
 
-## Tecnologias
+| Version | Technologies |
+|---------|---------------|
+| Java    | Java SE, Scanner |
+| Web     | HTML5, CSS3, JavaScript (ES6) |
 
-| Versão | Tecnologias |
-|--------|------------|
-| Java   | Java SE, Scanner |
-| Web    | HTML5, CSS3, JavaScript (ES6) |
-
----
-
-*Projeto desenvolvido para aprendizado de lógica de programação.*
+Project built to practice programming logic.
